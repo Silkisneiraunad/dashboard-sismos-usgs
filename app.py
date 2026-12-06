@@ -38,6 +38,12 @@ def prueba_global(df):
     return a.mean(), r.mean(), len(a), len(r), t, p
 
 
+def mostrar(fig):
+    """Dibuja la figura y libera su memoria (evita acumular figuras en cada interacción)."""
+    st.pyplot(fig)
+    plt.close(fig)
+
+
 def coma(x, dec=2):
     return f"{x:,.{dec}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
@@ -113,7 +119,7 @@ with tab_hall:
         ax.set_xlabel("Porcentaje de los sismos")
         ax.set_title("¿A qué profundidad nacen los sismos?", loc="left", fontweight="bold")
         sns.despine(left=True)
-        st.pyplot(fig)
+        mostrar(fig)
     with c2:
         por_clase = pd.cut(base["magnitude"], [5.5, 6, 7, 8, 10], right=False,
                            labels=["5,5 a 5,9", "6,0 a 6,9", "7,0 a 7,9", "8 o más"]).value_counts().sort_index()
@@ -125,7 +131,7 @@ with tab_hall:
         ax.set_xlabel("Magnitud")
         ax.set_title("Cuanto más fuerte, menos frecuente", loc="left", fontweight="bold")
         sns.despine()
-        st.pyplot(fig)
+        mostrar(fig)
 
 # ------------------------------------------------------------------ exploración
 with tab_exp:
@@ -163,7 +169,7 @@ with tab_vis:
     ax.set_xlabel("Longitud"); ax.set_ylabel("Latitud")
     ax.set_title("El tamaño del círculo indica la magnitud; el color, la profundidad", loc="left", fontweight="bold")
     ax.legend(loc="lower left", fontsize=8, markerscale=0.6)
-    st.pyplot(fig)
+    mostrar(fig)
 
     c1, c2 = st.columns(2)
     with c1:
@@ -174,7 +180,7 @@ with tab_vis:
         ax.plot(por_anio.index, por_anio.values, color="#0f766e", lw=2)
         ax.set_xlabel("Año"); ax.set_ylabel("Cantidad de sismos")
         sns.despine()
-        st.pyplot(fig)
+        mostrar(fig)
         st.caption("El aumento no significa necesariamente más sismos: con los años, los instrumentos registran mejor.")
     with c2:
         st.subheader("¿Qué tan fuertes son?")
@@ -182,7 +188,7 @@ with tab_vis:
         sns.histplot(f["magnitude"], bins=np.arange(5.5, f["magnitude"].max() + 0.2, 0.1), color="#475569", ax=ax)
         ax.set_xlabel("Magnitud"); ax.set_ylabel("Cantidad de sismos")
         sns.despine()
-        st.pyplot(fig)
+        mostrar(fig)
         st.caption("Los sismos más fuertes son muy pocos: la barra baja rápido hacia la derecha.")
 
     c3, c4 = st.columns(2)
@@ -194,7 +200,7 @@ with tab_vis:
         ax.set_xlabel(""); ax.set_ylabel("Magnitud")
         ax.set_xticks(ax.get_xticks()); ax.set_xticklabels([t.get_text().replace(" (", "\n(") for t in ax.get_xticklabels()], fontsize=8)
         sns.despine()
-        st.pyplot(fig)
+        mostrar(fig)
         st.caption("Las tres cajas están casi a la misma altura: la profundidad no determina la fuerza del sismo.")
     with c4:
         st.subheader("Sismos por década y tamaño")
@@ -208,7 +214,7 @@ with tab_vis:
         ax.legend(fontsize=8, title="")
         plt.setp(ax.get_xticklabels(), rotation=0)
         sns.despine()
-        st.pyplot(fig)
+        mostrar(fig)
         st.caption("La década de 1960 solo incluye 5 años de registro.")
 
 # ------------------------------------------------------------------ validación estadística
@@ -229,7 +235,7 @@ with tab_val:
     ax.set_xlabel("Magnitud"); ax.set_ylabel("")
     ax.set_yticks([]); ax.legend()
     sns.despine(left=True)
-    st.pyplot(fig)
+    mostrar(fig)
     st.subheader("¿Qué dice la prueba?")
     st.success(f"**La diferencia es real y no es casualidad** (prueba t de Welch: t = {coma(t, 1)}; "
                f"la probabilidad de verla por azar es prácticamente cero).")
